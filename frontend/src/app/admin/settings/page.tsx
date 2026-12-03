@@ -437,7 +437,7 @@ export default function AdminSettingsPage() {
                 <a href="https://avalai.ir" target="_blank" rel="noopener noreferrer" className="underline">
                   avalai.ir
                 </a>{" "}
-                — اختیاری؛ برای ابزارهای آیندهٔ فروشگاه.
+                — برای تولید تصویر، غنی‌سازی محصول و آیکون دسته‌ها. یوزر/رمز برای نگهداری حساب پنل است؛ فراخوانی API با کلید انجام می‌شود.
               </p>
             </div>
             <label className="flex shrink-0 items-center gap-2 text-sm">
@@ -493,6 +493,51 @@ export default function AdminSettingsPage() {
                 onChange={(e) => setForm({ ...form, avalai_password: e.target.value })}
               />
             </label>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              className="rounded-lg border border-theme px-3 py-1.5 text-xs transition hover:bg-[var(--bg-elevated)]"
+              onClick={async () => {
+                try {
+                  const res = await adminFetch<{ ok: boolean; detail: string }>(
+                    "/api/v1/admin/settings/avalai/test",
+                    localStorage.getItem("selectbox_admin_token")!,
+                    { method: "POST", body: "{}" },
+                  );
+                  alert(res.detail || "اتصال برقرار است");
+                } catch (e) {
+                  alert(e instanceof Error ? e.message : "تست ناموفق");
+                }
+              }}
+            >
+              تست اتصال AvalAI
+            </button>
+            {form.avalai_api_key_set ? (
+              <button
+                type="button"
+                className="rounded-lg border border-theme px-3 py-1.5 text-xs text-muted transition hover:bg-[var(--bg-elevated)]"
+                onClick={() => {
+                  if (!confirm("کلید API پاک شود؟ بعد از ذخیره اعمال می‌شود.")) return;
+                  setForm({ ...form, avalai_api_key: "__CLEAR__" });
+                }}
+              >
+                پاک‌کردن کلید (پس از ذخیره)
+              </button>
+            ) : null}
+            {form.avalai_password_set ? (
+              <button
+                type="button"
+                className="rounded-lg border border-theme px-3 py-1.5 text-xs text-muted transition hover:bg-[var(--bg-elevated)]"
+                onClick={() => {
+                  if (!confirm("رمز AvalAI پاک شود؟ بعد از ذخیره اعمال می‌شود.")) return;
+                  setForm({ ...form, avalai_password: "__CLEAR__" });
+                }}
+              >
+                پاک‌کردن رمز
+              </button>
+            ) : null}
           </div>
 
           <label className="block text-sm">

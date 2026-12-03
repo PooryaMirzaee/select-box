@@ -2,6 +2,8 @@
 
 import type { ReactElement } from "react";
 
+import { MediaUrlField } from "@/components/admin/MediaUrlField";
+
 type FieldRenderProps = {
   value: string;
   onChange: (value: string) => void;
@@ -199,6 +201,22 @@ export function colorField(label: string) {
         onChange={onChange}
         readOnly={readOnly}
         field={field}
+      />
+    ),
+  };
+}
+
+/** فیلد تصویر با انتخاب از کتابخانه — برای imageUrl / avatarUrl / … */
+export function imageUrlField(label: string, hint?: string) {
+  return {
+    type: "custom" as const,
+    label,
+    render: ({ value, onChange, readOnly }: FieldRenderProps) => (
+      <MediaUrlField
+        value={(value as string) || ""}
+        onChange={onChange}
+        disabled={readOnly}
+        hint={hint}
       />
     ),
   };

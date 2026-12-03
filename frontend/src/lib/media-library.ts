@@ -12,9 +12,16 @@ export type MediaAsset = {
   created_at: string | null;
 };
 
-export function listMediaAssets(token: string, q?: string) {
-  const query = q?.trim() ? `?q=${encodeURIComponent(q.trim())}` : "";
-  return adminFetch<MediaAsset[]>(`/api/v1/admin/media${query}`, token);
+export function listMediaAssets(
+  token: string,
+  opts?: { q?: string; limit?: number; offset?: number },
+) {
+  const sp = new URLSearchParams();
+  if (opts?.q?.trim()) sp.set("q", opts.q.trim());
+  if (opts?.limit != null) sp.set("limit", String(opts.limit));
+  if (opts?.offset != null) sp.set("offset", String(opts.offset));
+  const query = sp.toString();
+  return adminFetch<MediaAsset[]>(`/api/v1/admin/media${query ? `?${query}` : ""}`, token);
 }
 
 export async function uploadMediaAsset(token: string, file: File, altText?: string) {

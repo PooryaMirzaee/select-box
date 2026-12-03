@@ -34,6 +34,8 @@ def _to_out(row: MediaAsset) -> MediaAssetOut:
 @router.get("", response_model=list[MediaAssetOut])
 def list_media(
     q: str | None = Query(default=None, max_length=120),
+    limit: int = Query(default=60, ge=1, le=200),
+    offset: int = Query(default=0, ge=0),
     db: Session = Depends(get_db),
 ):
     stmt = select(MediaAsset).order_by(MediaAsset.id.desc())
@@ -46,7 +48,7 @@ def list_media(
                 MediaAsset.alt_text.ilike(like),
             )
         )
-    rows = db.scalars(stmt).all()
+    rows = db.scalars(stmt.offset(offset).limit(limit)).all()
     return [_to_out(row) for row in rows]
 
 

@@ -12,20 +12,23 @@ type Props = {
   variant?: "default" | "featured" | "compact";
   className?: string;
   priority?: boolean;
+  /** اگر ست شود به‌جای /blog/{slug} استفاده می‌شود */
+  href?: string | null;
 };
 
-export function BlogCard({ post, variant = "default", className, priority }: Props) {
+export function BlogCard({ post, variant = "default", className, priority, href }: Props) {
   const isFeatured = variant === "featured";
+  const target = (href || `/blog/${post.slug}`).trim() || `/blog/${post.slug}`;
+  const external = /^https?:\/\//i.test(target);
 
-  return (
-    <Link
-      href={`/blog/${post.slug}`}
-      className={cn(
-        "group relative flex flex-col overflow-hidden rounded-2xl border border-theme bg-card transition duration-300 hover:border-[color-mix(in_srgb,var(--accent)_40%,var(--border))] hover:shadow-[var(--shadow-soft)]",
-        isFeatured && "md:flex-row md:min-h-[320px]",
-        className,
-      )}
-    >
+  const classNames = cn(
+    "group relative flex flex-col overflow-hidden rounded-2xl border border-theme bg-card transition duration-300 hover:border-[color-mix(in_srgb,var(--accent)_40%,var(--border))] hover:shadow-[var(--shadow-soft)]",
+    isFeatured && "md:flex-row md:min-h-[320px]",
+    className,
+  );
+
+  const body = (
+    <>
       <div
         className={cn(
           "relative overflow-hidden bg-surface",
@@ -85,6 +88,20 @@ export function BlogCard({ post, variant = "default", className, priority }: Pro
           </span>
         </div>
       </div>
+    </>
+  );
+
+  if (external) {
+    return (
+      <a href={target} target="_blank" rel="noreferrer" className={classNames}>
+        {body}
+      </a>
+    );
+  }
+
+  return (
+    <Link href={target} className={classNames}>
+      {body}
     </Link>
   );
 }

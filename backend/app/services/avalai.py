@@ -270,6 +270,27 @@ async def _transform_with_model(
     return _extract_image_bytes(res.json())
 
 
+async def test_connection(db: Session) -> dict[str, Any]:
+    """تست سبک کلید API با endpoint مدل‌ها."""
+    if not is_enabled(db):
+        raise AiServiceError(MSG_NOT_CONFIGURED, internal="avalai disabled or key missing")
+    api_key = _api_key(db)
+    headers = {"Authorization": f"Bearer {api_key}"}
+    async with httpx.AsyncClient(timeout=20.0) as client:
+        res = await client.get(f"{AVALAI_BASE_URL}/models", headers=headers)
+    if res.status_code >= 400:
+        raise _map_http_error(res, model=image_model(db))
+    data = res.json() if res.content else {}
+    items = data.get("data") if isinstance(data, dict) else None
+    count = len(items) if isinstance(items, list) else 0
+    return {
+        "ok": True,
+        "detail": f"اتصال برقرار است — {count} مدل در دسترس",
+        "model": image_model(db),
+        "models_count": count,
+    }
+
+
 async def generate_image(
     db: Session,
     *,

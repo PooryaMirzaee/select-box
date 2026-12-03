@@ -33,6 +33,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
   const headerCfg = resolveHeaderConfig(settings?.header_config);
   const showCarousel = headerCfg.carousel_enabled && heroBanners.length > 0;
   const carouselAbove = headerCfg.carousel_placement !== "below";
+  const logoPath = headerCfg.logo_url || "/brand/selectbox-logo.png";
 
   return (
     <ShopShell>
@@ -41,7 +42,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
         siteUrl={siteUrl}
         name={shopName}
         description={settings?.shop_description ?? settings?.default_meta_description}
-        logoUrl={absoluteUrl(siteUrl, headerCfg.logo_url || "/brand/selectbox-logo.png")}
+        logoUrl={absoluteUrl(siteUrl, logoPath)}
         sameAs={socialSameAs(settings)}
         contact={{
           phone: contact.contact_phone || undefined,
@@ -51,14 +52,28 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
       />
       <ContactTopBar contact={settings} />
       <HeaderAnnouncement text={headerCfg.announcement} href={headerCfg.announcement_href} />
-      {showCarousel && carouselAbove ? <HeaderCarousel banners={heroBanners} /> : null}
+      {showCarousel && carouselAbove ? (
+        <HeaderCarousel
+          banners={heroBanners}
+          autoplay={headerCfg.carousel_autoplay}
+          intervalMs={headerCfg.carousel_interval_ms}
+          height={headerCfg.carousel_height}
+        />
+      ) : null}
       <Header
         categoryNav={categoryNav}
         headerNav={headerNav}
         contact={settings}
         headerConfig={headerCfg}
       />
-      {showCarousel && !carouselAbove ? <HeaderCarousel banners={heroBanners} /> : null}
+      {showCarousel && !carouselAbove ? (
+        <HeaderCarousel
+          banners={heroBanners}
+          autoplay={headerCfg.carousel_autoplay}
+          intervalMs={headerCfg.carousel_interval_ms}
+          height={headerCfg.carousel_height}
+        />
+      ) : null}
       <main id="main-content" className="pb-mobile-nav min-h-[calc(100vh-4rem)]">
         {children}
       </main>

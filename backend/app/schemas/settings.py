@@ -18,6 +18,10 @@ class FooterConfig(BaseModel):
     show_brand: bool = True
     show_contact: bool = True
     show_enamad: bool = True
+    show_social: bool = True
+    logo_url: str = ""
+    brand_cta_label: str = "مشاهده محصولات"
+    brand_cta_href: str = "/catalog"
     copyright: str = ""
     extra_html: str = ""
 
@@ -26,11 +30,16 @@ class HeaderConfig(BaseModel):
     show_search: bool = True
     show_category_strip: bool = True
     show_theme_toggle: bool = True
+    show_mega_menu: bool = True
     announcement: str = ""
     announcement_href: str = ""
     logo_url: str = ""
     carousel_enabled: bool = False
     carousel_placement: str = "above"
+    carousel_autoplay: bool = True
+    carousel_interval_ms: int = 5000
+    carousel_height: str = "md"
+    max_nav_links: int = 5
 
 
 class ShopSettingsPublic(BaseModel):

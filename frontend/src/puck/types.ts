@@ -101,6 +101,7 @@ export type PuckComponents = {
     postCount: number;
     featuredOnly: boolean;
     columns: "2" | "3" | "4";
+    layout: "grid" | "rail" | "featured";
     manualPosts: {
       title: string;
       excerpt: string;

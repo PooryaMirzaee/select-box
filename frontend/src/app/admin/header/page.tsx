@@ -1,7 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 
+import { MediaUrlField } from "@/components/admin/MediaUrlField";
 import { Button } from "@/components/ui/Button";
 import { adminFetch, type ShopSettingsAdmin } from "@/lib/api";
 import type { HeaderNavLink } from "@/lib/header-nav";
@@ -10,6 +12,7 @@ import {
   type HeaderConfig,
   resolveHeaderConfig,
 } from "@/lib/layout-config";
+import { STORAGE_KEYS } from "@/lib/storage-keys";
 
 const empty = {
   label_fa: "",
@@ -27,19 +30,20 @@ export default function AdminHeaderPage() {
   const [cfg, setCfg] = useState<HeaderConfig>(DEFAULT_HEADER_CONFIG);
   const [cfgSaving, setCfgSaving] = useState(false);
   const [cfgMsg, setCfgMsg] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
-  const token = () => localStorage.getItem("selectbox_admin_token")!;
+  const token = () => localStorage.getItem(STORAGE_KEYS.adminToken)!;
 
   const load = () =>
     adminFetch<HeaderNavLink[]>("/api/v1/admin/header-nav", token())
       .then(setItems)
-      .catch(() => {});
+      .catch((e) => setLoadError(e instanceof Error ? e.message : "خطا در بارگذاری لینک‌ها"));
 
   useEffect(() => {
     load();
     adminFetch<ShopSettingsAdmin>("/api/v1/admin/settings", token())
       .then((s) => setCfg(resolveHeaderConfig(s.header_config)))
-      .catch(() => {});
+      .catch((e) => setLoadError(e instanceof Error ? e.message : "خطا در بارگذاری تنظیمات"));
   }, []);
 
   async function saveConfig(e: React.FormEvent) {
@@ -125,75 +129,140 @@ export default function AdminHeaderPage() {
   }
 
   return (
-    <div>
-      <h1 className="text-2xl font-semibold">مدیریت هدر</h1>
-      <p className="mt-2 max-w-2xl text-sm text-muted">
-        ظاهر هدر، اعلان، لوگو و کاروسل بنر را تنظیم کنید؛ لینک‌های منو را جداگانه مدیریت کنید.
-        بنرهای کاروسل از بخش «بنرها» (نوع hero) خوانده می‌شوند.
-      </p>
+    <div className="mx-auto max-w-4xl space-y-8">
+      <div>
+        <h1 className="text-2xl font-semibold">مدیریت هدر</h1>
+        <p className="mt-2 max-w-2xl text-sm text-muted">
+          ظاهر هدر، اعلان، لوگو، کاروسل بنر و لینک‌های منو را کامل ویرایش کنید. بنرهای کاروسل از{" "}
+          <Link href="/admin/banners" className="text-[var(--accent)] underline-offset-2 hover:underline">
+            بنرها (نوع hero)
+          </Link>{" "}
+          خوانده می‌شوند.
+        </p>
+        {loadError ? <p className="mt-2 text-sm text-danger">{loadError}</p> : null}
+      </div>
 
-      <form
-        onSubmit={saveConfig}
-        className="mt-6 grid max-w-2xl gap-3 rounded-2xl border border-theme p-5"
-      >
-        <h2 className="text-sm font-medium">تنظیمات ظاهر هدر</h2>
-        <label className="flex items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            checked={cfg.show_search}
-            onChange={(e) => setCfg({ ...cfg, show_search: e.target.checked })}
-          />
-          نمایش جستجو
-        </label>
-        <label className="flex items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            checked={cfg.show_category_strip}
-            onChange={(e) => setCfg({ ...cfg, show_category_strip: e.target.checked })}
-          />
-          نوار آیکون دسته‌ها
-        </label>
-        <label className="flex items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            checked={cfg.show_theme_toggle}
-            onChange={(e) => setCfg({ ...cfg, show_theme_toggle: e.target.checked })}
-          />
-          دکمه تغییر تم
-        </label>
-        <label className="flex items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            checked={cfg.carousel_enabled}
-            onChange={(e) => setCfg({ ...cfg, carousel_enabled: e.target.checked })}
-          />
-          کاروسل بنر در هدر
-        </label>
-        {cfg.carousel_enabled ? (
-          <label className="block text-sm">
-            <span className="text-muted">محل کاروسل</span>
-            <select
-              className="mt-1 w-full rounded-xl border border-theme bg-[var(--input-bg)] px-3 py-2"
-              value={cfg.carousel_placement === "below" ? "below" : "above"}
-              onChange={(e) =>
-                setCfg({ ...cfg, carousel_placement: e.target.value as "above" | "below" })
-              }
-            >
-              <option value="above">بالای هدر</option>
-              <option value="below">زیر هدر</option>
-            </select>
-          </label>
+      <section className="rounded-2xl border border-dashed border-theme bg-[var(--bg-elevated)]/40 p-4">
+        <p className="mb-2 text-xs font-medium text-muted">پیش‌نمایش خلاصه</p>
+        {cfg.announcement ? (
+          <div className="mb-2 rounded-lg bg-[color-mix(in_srgb,var(--accent)_12%,var(--bg))] px-3 py-2 text-center text-xs">
+            {cfg.announcement}
+          </div>
         ) : null}
+        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-theme bg-card px-4 py-3 text-sm">
+          <span className="font-medium">{cfg.logo_url ? "لوگوی سفارشی" : "لوگوی متنی برند"}</span>
+          <span className="text-muted">·</span>
+          <span className="text-muted">
+            {[
+              cfg.show_search && "جستجو",
+              cfg.show_mega_menu && "مگامنو",
+              cfg.show_category_strip && "نوار دسته",
+              cfg.show_theme_toggle && "تم",
+              cfg.carousel_enabled && `کاروسل (${cfg.carousel_placement === "below" ? "زیر" : "بالا"})`,
+            ]
+              .filter(Boolean)
+              .join(" · ") || "حداقل هدر"}
+          </span>
+          <span className="ms-auto text-xs text-muted">{items.filter((i) => i.is_active).length} لینک فعال</span>
+        </div>
+        {cfg.carousel_enabled ? (
+          <p className="mt-2 text-[11px] text-muted">
+            کاروسل فعال است — اسلایدها را در بخش بنرها مدیریت کنید. اگر بنر hero نداشته باشید، کاروسل نمایش داده نمی‌شود.
+          </p>
+        ) : null}
+      </section>
+
+      <form onSubmit={saveConfig} className="grid gap-4 rounded-2xl border border-theme p-5">
+        <h2 className="text-sm font-medium">تنظیمات ظاهر هدر</h2>
+        <div className="grid gap-2 sm:grid-cols-2">
+          {(
+            [
+              ["show_search", "نمایش جستجو"],
+              ["show_category_strip", "نوار آیکون دسته‌ها"],
+              ["show_theme_toggle", "دکمه تغییر تم"],
+              ["show_mega_menu", "مگامنوی دسته‌بندی"],
+              ["carousel_enabled", "کاروسل بنر در هدر"],
+              ["carousel_autoplay", "پخش خودکار کاروسل"],
+            ] as const
+          ).map(([key, label]) => (
+            <label key={key} className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={Boolean(cfg[key])}
+                onChange={(e) => setCfg({ ...cfg, [key]: e.target.checked })}
+              />
+              {label}
+            </label>
+          ))}
+        </div>
+
+        {cfg.carousel_enabled ? (
+          <div className="grid gap-3 rounded-xl border border-theme/70 bg-[var(--input-bg)]/20 p-4 sm:grid-cols-3">
+            <label className="block text-sm">
+              <span className="text-muted">محل کاروسل</span>
+              <select
+                className="mt-1 w-full rounded-xl border border-theme bg-[var(--input-bg)] px-3 py-2"
+                value={cfg.carousel_placement === "below" ? "below" : "above"}
+                onChange={(e) =>
+                  setCfg({ ...cfg, carousel_placement: e.target.value as "above" | "below" })
+                }
+              >
+                <option value="above">بالای هدر</option>
+                <option value="below">زیر هدر</option>
+              </select>
+            </label>
+            <label className="block text-sm">
+              <span className="text-muted">ارتفاع</span>
+              <select
+                className="mt-1 w-full rounded-xl border border-theme bg-[var(--input-bg)] px-3 py-2"
+                value={["sm", "md", "lg"].includes(cfg.carousel_height) ? cfg.carousel_height : "md"}
+                onChange={(e) => setCfg({ ...cfg, carousel_height: e.target.value })}
+              >
+                <option value="sm">کوتاه</option>
+                <option value="md">متوسط</option>
+                <option value="lg">بلند</option>
+              </select>
+            </label>
+            <label className="block text-sm">
+              <span className="text-muted">فاصله اسلاید (ms)</span>
+              <input
+                type="number"
+                min={2000}
+                max={15000}
+                step={500}
+                className="mt-1 w-full rounded-xl border border-theme bg-[var(--input-bg)] px-3 py-2"
+                value={cfg.carousel_interval_ms}
+                onChange={(e) => setCfg({ ...cfg, carousel_interval_ms: Number(e.target.value) || 5000 })}
+              />
+            </label>
+            <Link
+              href="/admin/banners"
+              className="sm:col-span-3 text-sm text-[var(--accent)] underline-offset-2 hover:underline"
+            >
+              مدیریت بنرهای hero برای کاروسل →
+            </Link>
+          </div>
+        ) : null}
+
+        <MediaUrlField
+          label="لوگوی هدر (اختیاری)"
+          value={cfg.logo_url}
+          onChange={(logo_url) => setCfg({ ...cfg, logo_url })}
+          hint="اگر خالی باشد، لوگوی متنی برند نمایش داده می‌شود"
+        />
+
         <label className="block text-sm">
-          <span className="text-muted">آدرس لوگو (اختیاری — از کتابخانه تصاویر کپی کنید)</span>
+          <span className="text-muted">حداکثر لینک منو در دسکتاپ</span>
           <input
-            className="mt-1 w-full rounded-xl border border-theme bg-[var(--input-bg)] px-3 py-2 font-mono text-sm"
-            dir="ltr"
-            value={cfg.logo_url}
-            onChange={(e) => setCfg({ ...cfg, logo_url: e.target.value })}
-            placeholder="/api/media/..."
+            type="number"
+            min={1}
+            max={12}
+            className="mt-1 w-full max-w-[8rem] rounded-xl border border-theme bg-[var(--input-bg)] px-3 py-2"
+            value={cfg.max_nav_links}
+            onChange={(e) => setCfg({ ...cfg, max_nav_links: Number(e.target.value) || 5 })}
           />
         </label>
+
         <label className="block text-sm">
           <span className="text-muted">متن اعلان بالای هدر</span>
           <input
@@ -220,7 +289,7 @@ export default function AdminHeaderPage() {
         </div>
       </form>
 
-      <form onSubmit={save} className="mt-8 grid max-w-xl gap-3 rounded-2xl border border-theme p-5">
+      <form onSubmit={save} className="grid max-w-xl gap-3 rounded-2xl border border-theme p-5">
         <h2 className="text-sm font-medium">{editId ? "ویرایش لینک" : "افزودن لینک منو"}</h2>
         <input
           placeholder="عنوان (مثلاً مجله)"
@@ -279,7 +348,7 @@ export default function AdminHeaderPage() {
         </div>
       </form>
 
-      <ul className="mt-8 space-y-2 text-sm">
+      <ul className="space-y-2 text-sm">
         {items.length === 0 ? (
           <li className="rounded-xl border border-dashed border-theme px-4 py-6 text-center text-muted">
             هنوز لینکی ثبت نشده است.
@@ -298,18 +367,18 @@ export default function AdminHeaderPage() {
                     غیرفعال
                   </span>
                 ) : null}
+                {index >= cfg.max_nav_links && item.is_active ? (
+                  <span className="rounded-full bg-[var(--input-bg)] px-2 py-0.5 text-xs text-muted">
+                    فقط موبایل (فراتر از سقف دسکتاپ)
+                  </span>
+                ) : null}
               </div>
               <p className="mt-1 font-mono text-xs text-muted" dir="ltr">
                 {item.href}
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <Button
-                size="sm"
-                variant="outline"
-                disabled={index === 0}
-                onClick={() => move(item.id, "up")}
-              >
+              <Button size="sm" variant="outline" disabled={index === 0} onClick={() => move(item.id, "up")}>
                 بالا
               </Button>
               <Button

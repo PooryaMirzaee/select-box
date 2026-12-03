@@ -159,8 +159,8 @@ export function Header({
 
           <div className="ms-auto flex items-center gap-0.5 sm:gap-1">
             <nav className="hidden items-center gap-1 text-sm lg:flex">
-              <CategoryMegaMenuDesktop categories={categoryNav} />
-              {headerNav.slice(0, 3).map((link) => (
+              {cfg.show_mega_menu ? <CategoryMegaMenuDesktop categories={categoryNav} /> : null}
+              {headerNav.slice(0, cfg.max_nav_links).map((link) => (
                 <NavLinkItem
                   key={link.id}
                   link={link}
@@ -224,7 +224,9 @@ export function Header({
         {menuOpen ? (
           <div className="max-h-[min(70vh,520px)] overflow-y-auto border-t border-theme px-4 py-3 md:hidden">
             <div className="flex flex-col gap-1">
-              <CategoryMegaMenuMobile categories={categoryNav} onNavigate={closeMobileMenu} />
+              {cfg.show_mega_menu ? (
+                <CategoryMegaMenuMobile categories={categoryNav} onNavigate={closeMobileMenu} />
+              ) : null}
               {headerNav.map((link) => (
                 <NavLinkItem
                   key={link.id}

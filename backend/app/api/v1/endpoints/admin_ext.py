@@ -630,3 +630,15 @@ def patch_settings(body: ShopSettingsPatch, db: Session = Depends(get_db)):
 async def test_sms_settings(body: SmsTestIn, db: Session = Depends(get_db)):
     ok, detail, sms_sent = await send_test_sms(db, body.phone.strip(), body.template_id)
     return SmsTestOut(ok=ok, detail=detail, sms_sent=sms_sent)
+
+
+@router.post("/settings/avalai/test")
+async def test_avalai_settings(db: Session = Depends(get_db)):
+    from app.services import avalai
+    from app.services.ai_errors import AiServiceError
+
+    try:
+        return await avalai.test_connection(db)
+    except AiServiceError as e:
+        status = 429 if e.retryable else 502
+        raise HTTPException(status_code=status, detail=e.user_message) from e

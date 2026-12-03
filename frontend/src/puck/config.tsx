@@ -36,6 +36,7 @@ import {
   StyleFieldTabs,
   withChromeFields,
   colorField,
+  imageUrlField,
   SCHEMA_VERSION,
 } from "./style";
 import type { PuckComponents, PuckRootProps } from "./types";
@@ -309,7 +310,7 @@ export const puckConfig = {
           label: "اسلایدهای دستی",
           getItemSummary: (item: { title?: string }) => item.title || "اسلاید",
           arrayFields: {
-            imageUrl: { type: "text", label: "تصویر" },
+            imageUrl: imageUrlField("تصویر"),
             href: { type: "text", label: "لینک" },
             title: { type: "text", label: "عنوان" },
             subtitle: { type: "text", label: "زیرعنوان" },
@@ -416,7 +417,7 @@ export const puckConfig = {
           arrayFields: {
             title: { type: "text", label: "عنوان" },
             price: { type: "text", label: "قیمت" },
-            imageUrl: { type: "text", label: "تصویر" },
+            imageUrl: imageUrlField("تصویر"),
             href: { type: "text", label: "لینک" },
           },
           defaultItemProps: {
@@ -491,7 +492,7 @@ export const puckConfig = {
           getItemSummary: (item: { title?: string }) => item.title || "دسته",
           arrayFields: {
             title: { type: "text", label: "عنوان" },
-            imageUrl: { type: "text", label: "تصویر" },
+            imageUrl: imageUrlField("تصویر"),
             href: { type: "text", label: "لینک" },
           },
           defaultItemProps: { title: "دسته", imageUrl: "", href: "/browse" },
@@ -575,7 +576,7 @@ export const puckConfig = {
           arrayFields: {
             title: { type: "text", label: "عنوان" },
             price: { type: "text", label: "قیمت" },
-            imageUrl: { type: "text", label: "تصویر" },
+            imageUrl: imageUrlField("تصویر"),
             href: { type: "text", label: "لینک" },
           },
           defaultItemProps: {
@@ -681,7 +682,7 @@ export const puckConfig = {
           arrayFields: {
             title: { type: "text", label: "عنوان" },
             price: { type: "text", label: "قیمت" },
-            imageUrl: { type: "text", label: "تصویر" },
+            imageUrl: imageUrlField("تصویر"),
             href: { type: "text", label: "لینک" },
           },
           defaultItemProps: {
@@ -839,6 +840,15 @@ export const puckConfig = {
             { label: "۴", value: "4" },
           ],
         },
+        layout: {
+          type: "select",
+          label: "چیدمان",
+          options: [
+            { label: "شبکه", value: "grid" },
+            { label: "ریل افقی", value: "rail" },
+            { label: "ویژه + شبکه", value: "featured" },
+          ],
+        },
         manualPosts: {
           type: "array",
           label: "مقالات دستی",
@@ -846,7 +856,7 @@ export const puckConfig = {
           arrayFields: {
             title: { type: "text", label: "عنوان" },
             excerpt: { type: "textarea", label: "خلاصه" },
-            imageUrl: { type: "text", label: "تصویر" },
+            imageUrl: imageUrlField("تصویر"),
             href: { type: "text", label: "لینک" },
             category: { type: "text", label: "دسته" },
           },
@@ -869,6 +879,7 @@ export const puckConfig = {
         postCount: 3,
         featuredOnly: false,
         columns: "3",
+        layout: "grid",
         manualPosts: [],
       },
       renderFields: ({ fields }) => (
@@ -882,6 +893,7 @@ export const puckConfig = {
             "hrefLabel",
             "postCount",
             "featuredOnly",
+            "layout",
             "columns",
             "manualPosts",
           ]}
@@ -896,20 +908,22 @@ export const puckConfig = {
         postCount,
         featuredOnly,
         columns,
+        layout,
         manualPosts,
         puck,
         id,
         ...chrome
       }) => {
         const count = Math.max(1, Number(postCount) || 3);
-        let posts: BlogPostSummary[] = [];
+        let posts: (BlogPostSummary & { href?: string })[] = [];
         if (sourceMode === "manual" && manualPosts?.length) {
           posts = manualPosts.slice(0, count).map((p, i) => ({
             id: -(i + 1),
-            slug: p.href?.replace(/^\/blog\/?/, "") || `manual-${i}`,
+            slug: `manual-${i}`,
             title: p.title || "مقاله",
             excerpt: p.excerpt || null,
             cover_image_url: p.imageUrl || null,
+            href: p.href || "/blog",
             category: p.category
               ? { id: -(i + 1), slug: `cat-${i}`, name_fa: p.category }
               : null,
@@ -939,6 +953,7 @@ export const puckConfig = {
               href={href || "/blog"}
               hrefLabel={hrefLabel || "همه مقالات"}
               columns={columns || "3"}
+              layout={layout || "grid"}
             />
           </BlockShell>
         );
@@ -1154,7 +1169,7 @@ export const puckConfig = {
           getItemSummary: (item: { name?: string }) => item.name || "برند",
           arrayFields: {
             name: { type: "text", label: "نام" },
-            imageUrl: { type: "text", label: "لوگو" },
+            imageUrl: imageUrlField("لوگو"),
             href: { type: "text", label: "لینک" },
           },
           defaultItemProps: { name: "برند", imageUrl: "", href: "" },
@@ -1613,7 +1628,7 @@ export const puckConfig = {
     Image: {
       label: "تصویر",
       fields: withChromeFields({
-        imageUrl: { type: "text", label: "آدرس تصویر" },
+        imageUrl: imageUrlField("آدرس تصویر"),
         alt: { type: "text", label: "متن جایگزین" },
         href: { type: "text", label: "لینک (اختیاری)" },
         objectFit: {
@@ -1667,7 +1682,7 @@ export const puckConfig = {
     ImageBanner: {
       label: "بنر تصویری",
       fields: withChromeFields({
-        imageUrl: { type: "text", label: "آدرس تصویر" },
+        imageUrl: imageUrlField("آدرس تصویر"),
         href: { type: "text", label: "لینک" },
         alt: { type: "text", label: "متن جایگزین" },
         height: {

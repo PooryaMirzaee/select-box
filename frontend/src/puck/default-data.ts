@@ -93,6 +93,7 @@ export const DEFAULT_HOME_PUCK_DATA = {
         postCount: 3,
         featuredOnly: false,
         columns: "3",
+        layout: "grid",
         manualPosts: [],
       },
     },

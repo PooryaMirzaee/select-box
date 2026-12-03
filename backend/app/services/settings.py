@@ -95,6 +95,10 @@ def default_footer_config() -> dict[str, object]:
         "show_brand": True,
         "show_contact": True,
         "show_enamad": True,
+        "show_social": True,
+        "logo_url": "",
+        "brand_cta_label": "مشاهده محصولات",
+        "brand_cta_href": "/catalog",
         "copyright": "",
         "extra_html": "",
     }
@@ -105,11 +109,16 @@ def default_header_config() -> dict[str, object]:
         "show_search": True,
         "show_category_strip": True,
         "show_theme_toggle": True,
+        "show_mega_menu": True,
         "announcement": "",
         "announcement_href": "",
         "logo_url": "",
         "carousel_enabled": False,
         "carousel_placement": "above",
+        "carousel_autoplay": True,
+        "carousel_interval_ms": 5000,
+        "carousel_height": "md",
+        "max_nav_links": 5,
     }
 
 
@@ -246,7 +255,9 @@ def set_settings(db: Session, data: dict[str, object]) -> dict[str, object]:
             continue
         if key in ("sms_ir_api_key", "avalai_api_key", "avalai_password"):
             raw = str(value or "").strip()
-            if not raw or raw == API_KEY_MASK:
+            if raw in ("__CLEAR__", "CLEAR"):
+                value = ""
+            elif not raw or raw == API_KEY_MASK:
                 continue
         if key == "site_url" and value:
             value = normalize_site_url(str(value))

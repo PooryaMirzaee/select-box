@@ -1,15 +1,74 @@
+import Image from "next/image";
 import Link from "next/link";
 
 import { SelectBoxLogo } from "@/components/brand/SelectBoxLogo";
 import { ContactFooterSection } from "@/components/shop/ShopContact";
+import {
+  Instagram,
+  Telegram,
+  Whatsapp,
+} from "@/components/icons";
 import type { ShopSettings } from "@/lib/api";
 import { BRAND_NAME } from "@/lib/brand";
-import { pickContactInfo } from "@/lib/contact";
+import {
+  instagramHref,
+  pickContactInfo,
+  telegramHref,
+  whatsappHref,
+} from "@/lib/contact";
 import { resolveFooterConfig } from "@/lib/layout-config";
+import { mediaUrl } from "@/lib/media";
 
 type Props = {
   settings?: ShopSettings | null;
 };
+
+function FooterBrandLogo({ logoUrl, shopName }: { logoUrl?: string; shopName: string }) {
+  const src = mediaUrl(logoUrl);
+  if (src) {
+    return (
+      <Link href="/" className="inline-flex items-center" aria-label={shopName}>
+        <Image
+          src={src}
+          alt={shopName}
+          width={160}
+          height={48}
+          className="h-10 w-auto object-contain"
+          unoptimized={src.startsWith("http")}
+        />
+      </Link>
+    );
+  }
+  return <SelectBoxLogo href="/" size="md" />;
+}
+
+function FooterSocial({ settings }: { settings?: ShopSettings | null }) {
+  const contact = pickContactInfo(settings);
+  const items: { href: string; label: string; Icon: typeof Instagram }[] = [];
+  const ig = instagramHref(contact.contact_instagram);
+  const tg = telegramHref(contact.contact_telegram);
+  const wa = whatsappHref(contact.contact_whatsapp);
+  if (ig) items.push({ href: ig, label: "اینستاگرام", Icon: Instagram });
+  if (tg) items.push({ href: tg, label: "تلگرام", Icon: Telegram });
+  if (wa) items.push({ href: wa, label: "واتساپ", Icon: Whatsapp });
+  if (!items.length) return null;
+  return (
+    <div className="mt-5 flex flex-wrap items-center gap-2">
+      {items.map(({ href, label, Icon }) => (
+        <a
+          key={label}
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={label}
+          className="flex h-10 w-10 items-center justify-center rounded-full border border-theme text-muted transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+        >
+          <Icon className="h-4 w-4" />
+        </a>
+      ))}
+    </div>
+  );
+}
 
 export function Footer({ settings }: Props) {
   const shopName = settings?.shop_name ?? BRAND_NAME;
@@ -18,15 +77,17 @@ export function Footer({ settings }: Props) {
     "فروشگاه آنلاین لوازم خانگی، سبک زندگی و وسایل روزمره — گارانتی اصلی، قیمت رقابتی و ارسال سریع.";
   const contact = pickContactInfo(settings);
   const footer = resolveFooterConfig(settings?.footer_config);
+  const headerLogo = settings?.header_config?.logo_url;
+  const logoUrl = footer.logo_url?.trim() || headerLogo?.trim() || "";
   const copyright =
     footer.copyright?.trim() ||
     `© ${new Date().getFullYear()} ${shopName} — تمامی حقوق محفوظ است.`;
+  const ctaLabel = footer.brand_cta_label?.trim() || "مشاهده محصولات";
+  const ctaHref = footer.brand_cta_href?.trim() || "/catalog";
 
   const colCount = Math.max(
     1,
-    (footer.show_brand ? 1 : 0) +
-      footer.columns.length +
-      (footer.show_contact ? 1 : 0),
+    (footer.show_brand ? 1 : 0) + footer.columns.length + (footer.show_contact ? 1 : 0),
   );
   const gridCls =
     colCount <= 2
@@ -46,14 +107,17 @@ export function Footer({ settings }: Props) {
         <div className={`card-theme grid gap-10 p-8 ${gridCls}`}>
           {footer.show_brand ? (
             <div className="lg:col-span-1">
-              <SelectBoxLogo href="/" size="md" />
+              <FooterBrandLogo logoUrl={logoUrl} shopName={shopName} />
               <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted">{description}</p>
-              <Link
-                href="/catalog"
-                className="mt-5 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[var(--accent)] px-5 text-sm font-medium text-[var(--accent-fg)] transition hover:opacity-90"
-              >
-                مشاهده محصولات
-              </Link>
+              {ctaLabel && ctaHref ? (
+                <Link
+                  href={ctaHref}
+                  className="mt-5 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[var(--accent)] px-5 text-sm font-medium text-[var(--accent-fg)] transition hover:opacity-90"
+                >
+                  {ctaLabel}
+                </Link>
+              ) : null}
+              {footer.show_social ? <FooterSocial settings={settings} /> : null}
             </div>
           ) : null}
 
@@ -101,7 +165,7 @@ export function Footer({ settings }: Props) {
         ) : null}
         {footer.extra_html?.trim() ? (
           <div
-            className="mt-4 text-sm"
+            className="prose-sm mt-4 max-w-none text-sm text-muted"
             dangerouslySetInnerHTML={{ __html: footer.extra_html }}
           />
         ) : null}

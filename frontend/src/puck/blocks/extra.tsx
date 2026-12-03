@@ -9,6 +9,7 @@ import {
   StyleFieldTabs,
   chromeDefaults,
   colorField,
+  imageUrlField,
   withChromeFields,
 } from "../style";
 
@@ -75,7 +76,7 @@ export const extraBlocks: Record<string, unknown> = {
       eyebrow: { type: "text", label: "برچسب" },
       title: { type: "text", label: "عنوان" },
       subtitle: { type: "textarea", label: "توضیح" },
-      imageUrl: { type: "text", label: "تصویر پس‌زمینه" },
+      imageUrl: imageUrlField("تصویر پس‌زمینه"),
       ctaLabel: { type: "text", label: "متن دکمه" },
       ctaHref: { type: "text", label: "لینک دکمه" },
       secondaryLabel: { type: "text", label: "دکمه دوم" },
@@ -246,7 +247,7 @@ export const extraBlocks: Record<string, unknown> = {
           role: { type: "text", label: "نقش/شهر" },
           text: { type: "textarea", label: "متن نظر" },
           rating: { type: "number", label: "امتیاز ۱–۵", min: 1, max: 5 },
-          avatarUrl: { type: "text", label: "آواتار" },
+          avatarUrl: imageUrlField("آواتار"),
         },
         defaultItemProps: {
           name: "کاربر",
@@ -699,7 +700,7 @@ export const extraBlocks: Record<string, unknown> = {
         label: "تصاویر",
         getItemSummary: (item: { alt?: string }) => item.alt || "تصویر",
         arrayFields: {
-          imageUrl: { type: "text", label: "آدرس" },
+          imageUrl: imageUrlField("آدرس تصویر"),
           alt: { type: "text", label: "متن جایگزین" },
           href: { type: "text", label: "لینک" },
         },
@@ -1163,7 +1164,7 @@ export const extraBlocks: Record<string, unknown> = {
   LogoLockup: {
     label: "لوگو / برند",
     fields: withChromeFields({
-      imageUrl: { type: "text", label: "آدرس لوگو" },
+      imageUrl: imageUrlField("آدرس لوگو"),
       brandName: { type: "text", label: "نام برند" },
       tagline: { type: "text", label: "شعار" },
       href: { type: "text", label: "لینک" },
@@ -1279,7 +1280,7 @@ export const extraBlocks: Record<string, unknown> = {
         getItemSummary: (item: { title?: string }) => item.title || "دسته",
         arrayFields: {
           title: { type: "text", label: "عنوان" },
-          imageUrl: { type: "text", label: "تصویر" },
+          imageUrl: imageUrlField("تصویر"),
           href: { type: "text", label: "لینک" },
         },
         defaultItemProps: { title: "دسته", imageUrl: "", href: "/browse" },
