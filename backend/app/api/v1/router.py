@@ -15,6 +15,7 @@ from app.api.v1.endpoints import (
     admin_banners,
     admin_header,
     admin_homepage,
+    admin_media,
     admin_page_builder,
     admin_users,
     analytics,
@@ -49,6 +50,7 @@ api_router.include_router(admin_page_builder.router)
 api_router.include_router(admin_banners.router)
 api_router.include_router(admin_business.router)
 api_router.include_router(admin_blog.router)
+api_router.include_router(admin_media.router)
 api_router.include_router(media.router)
 api_router.include_router(chat.router)
 api_router.include_router(chat.admin_router)

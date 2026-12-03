@@ -10,6 +10,7 @@ import {
   fetchProducts,
   fetchShopSettings,
 } from "@/lib/api";
+import { fetchBlogPosts } from "@/lib/blog";
 import { BRAND_NAME, BRAND_TITLE } from "@/lib/brand";
 import { DEFAULT_HOMEPAGE_CONFIG } from "@/lib/homepage";
 import { buildPageMetadata, getSiteUrl } from "@/lib/seo";
@@ -32,14 +33,16 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
-  const [browse, settings, homepage, heroBanners, promoBanners, pageBuilder] = await Promise.all([
-    fetchBrowse("").catch(() => null),
-    fetchShopSettings().catch(() => null),
-    fetchHomepageConfig().catch(() => DEFAULT_HOMEPAGE_CONFIG),
-    fetchHomeBanners("hero").catch(() => []),
-    fetchHomeBanners("promo").catch(() => []),
-    fetchPageBuilder("home").catch(() => null),
-  ]);
+  const [browse, settings, homepage, heroBanners, promoBanners, pageBuilder, blogList] =
+    await Promise.all([
+      fetchBrowse("").catch(() => null),
+      fetchShopSettings().catch(() => null),
+      fetchHomepageConfig().catch(() => DEFAULT_HOMEPAGE_CONFIG),
+      fetchHomeBanners("hero").catch(() => []),
+      fetchHomeBanners("promo").catch(() => []),
+      fetchPageBuilder("home").catch(() => null),
+      fetchBlogPosts({ page_size: 12 }).catch(() => ({ items: [] })),
+    ]);
 
   const config = {
     ...DEFAULT_HOMEPAGE_CONFIG,
@@ -105,6 +108,7 @@ export default async function HomePage() {
           categories: browse?.children ?? [],
           productsLatest,
           productsAmazing: productsLatest.slice(0, 10),
+          blogPosts: blogList.items ?? [],
         }}
       />
     </>

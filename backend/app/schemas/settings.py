@@ -3,6 +3,36 @@ from pydantic import BaseModel, Field
 from app.schemas.sms import SmsTemplate
 
 
+class FooterLinkConfig(BaseModel):
+    label: str = ""
+    href: str = ""
+
+
+class FooterColumnConfig(BaseModel):
+    title: str = ""
+    links: list[FooterLinkConfig] = Field(default_factory=list)
+
+
+class FooterConfig(BaseModel):
+    columns: list[FooterColumnConfig] = Field(default_factory=list)
+    show_brand: bool = True
+    show_contact: bool = True
+    show_enamad: bool = True
+    copyright: str = ""
+    extra_html: str = ""
+
+
+class HeaderConfig(BaseModel):
+    show_search: bool = True
+    show_category_strip: bool = True
+    show_theme_toggle: bool = True
+    announcement: str = ""
+    announcement_href: str = ""
+    logo_url: str = ""
+    carousel_enabled: bool = False
+    carousel_placement: str = "above"
+
+
 class ShopSettingsPublic(BaseModel):
     shop_name: str
     shop_description: str
@@ -29,6 +59,8 @@ class ShopSettingsPublic(BaseModel):
     national_id: str = ""
     enamad_html: str = ""
     return_days: int = 7
+    footer_config: FooterConfig = Field(default_factory=FooterConfig)
+    header_config: HeaderConfig = Field(default_factory=HeaderConfig)
 
 
 class ShopSettingsAdmin(ShopSettingsPublic):
@@ -45,6 +77,9 @@ class ShopSettingsAdmin(ShopSettingsPublic):
     avalai_enabled: bool = False
     avalai_api_key: str = ""
     avalai_api_key_set: bool = False
+    avalai_username: str = ""
+    avalai_password: str = ""
+    avalai_password_set: bool = False
     avalai_image_model: str = "gemini-2.5-flash-image"
     avalai_require_login: bool = True
     avalai_max_per_user_hour: int = 3
@@ -91,6 +126,8 @@ class ShopSettingsPatch(BaseModel):
     sms_templates: list[SmsTemplate] | None = None
     avalai_enabled: bool | None = None
     avalai_api_key: str | None = None
+    avalai_username: str | None = None
+    avalai_password: str | None = None
     avalai_image_model: str | None = None
     avalai_require_login: bool | None = None
     avalai_max_per_user_hour: int | None = None
@@ -98,3 +135,5 @@ class ShopSettingsPatch(BaseModel):
     avalai_max_global_day: int | None = None
     avalai_max_per_ip_hour: int | None = None
     avalai_cooldown_seconds: int | None = None
+    footer_config: FooterConfig | None = None
+    header_config: HeaderConfig | None = None

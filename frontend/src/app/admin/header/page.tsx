@@ -3,8 +3,13 @@
 import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/Button";
-import { adminFetch } from "@/lib/api";
+import { adminFetch, type ShopSettingsAdmin } from "@/lib/api";
 import type { HeaderNavLink } from "@/lib/header-nav";
+import {
+  DEFAULT_HEADER_CONFIG,
+  type HeaderConfig,
+  resolveHeaderConfig,
+} from "@/lib/layout-config";
 
 const empty = {
   label_fa: "",
@@ -19,6 +24,9 @@ export default function AdminHeaderPage() {
   const [form, setForm] = useState(empty);
   const [editId, setEditId] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
+  const [cfg, setCfg] = useState<HeaderConfig>(DEFAULT_HEADER_CONFIG);
+  const [cfgSaving, setCfgSaving] = useState(false);
+  const [cfgMsg, setCfgMsg] = useState<string | null>(null);
 
   const token = () => localStorage.getItem("selectbox_admin_token")!;
 
@@ -29,7 +37,27 @@ export default function AdminHeaderPage() {
 
   useEffect(() => {
     load();
+    adminFetch<ShopSettingsAdmin>("/api/v1/admin/settings", token())
+      .then((s) => setCfg(resolveHeaderConfig(s.header_config)))
+      .catch(() => {});
   }, []);
+
+  async function saveConfig(e: React.FormEvent) {
+    e.preventDefault();
+    setCfgSaving(true);
+    setCfgMsg(null);
+    try {
+      await adminFetch("/api/v1/admin/settings", token(), {
+        method: "PATCH",
+        body: JSON.stringify({ header_config: cfg }),
+      });
+      setCfgMsg("تنظیمات هدر ذخیره شد.");
+    } catch (err) {
+      setCfgMsg(err instanceof Error ? err.message : "خطا در ذخیره");
+    } finally {
+      setCfgSaving(false);
+    }
+  }
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
@@ -100,12 +128,100 @@ export default function AdminHeaderPage() {
     <div>
       <h1 className="text-2xl font-semibold">مدیریت هدر</h1>
       <p className="mt-2 max-w-2xl text-sm text-muted">
-        لینک‌های منوی اصلی فروشگاه (دسکتاپ و منوی موبایل هدر) را از اینجا مدیریت کنید. منوی
-        دسته‌بندی‌ها همچنان از بخش دسته‌ها کنترل می‌شود.
+        ظاهر هدر، اعلان، لوگو و کاروسل بنر را تنظیم کنید؛ لینک‌های منو را جداگانه مدیریت کنید.
+        بنرهای کاروسل از بخش «بنرها» (نوع hero) خوانده می‌شوند.
       </p>
 
-      <form onSubmit={save} className="mt-6 grid max-w-xl gap-3 rounded-2xl border border-theme p-5">
-        <h2 className="text-sm font-medium">{editId ? "ویرایش لینک" : "افزودن لینک"}</h2>
+      <form
+        onSubmit={saveConfig}
+        className="mt-6 grid max-w-2xl gap-3 rounded-2xl border border-theme p-5"
+      >
+        <h2 className="text-sm font-medium">تنظیمات ظاهر هدر</h2>
+        <label className="flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={cfg.show_search}
+            onChange={(e) => setCfg({ ...cfg, show_search: e.target.checked })}
+          />
+          نمایش جستجو
+        </label>
+        <label className="flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={cfg.show_category_strip}
+            onChange={(e) => setCfg({ ...cfg, show_category_strip: e.target.checked })}
+          />
+          نوار آیکون دسته‌ها
+        </label>
+        <label className="flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={cfg.show_theme_toggle}
+            onChange={(e) => setCfg({ ...cfg, show_theme_toggle: e.target.checked })}
+          />
+          دکمه تغییر تم
+        </label>
+        <label className="flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={cfg.carousel_enabled}
+            onChange={(e) => setCfg({ ...cfg, carousel_enabled: e.target.checked })}
+          />
+          کاروسل بنر در هدر
+        </label>
+        {cfg.carousel_enabled ? (
+          <label className="block text-sm">
+            <span className="text-muted">محل کاروسل</span>
+            <select
+              className="mt-1 w-full rounded-xl border border-theme bg-[var(--input-bg)] px-3 py-2"
+              value={cfg.carousel_placement === "below" ? "below" : "above"}
+              onChange={(e) =>
+                setCfg({ ...cfg, carousel_placement: e.target.value as "above" | "below" })
+              }
+            >
+              <option value="above">بالای هدر</option>
+              <option value="below">زیر هدر</option>
+            </select>
+          </label>
+        ) : null}
+        <label className="block text-sm">
+          <span className="text-muted">آدرس لوگو (اختیاری — از کتابخانه تصاویر کپی کنید)</span>
+          <input
+            className="mt-1 w-full rounded-xl border border-theme bg-[var(--input-bg)] px-3 py-2 font-mono text-sm"
+            dir="ltr"
+            value={cfg.logo_url}
+            onChange={(e) => setCfg({ ...cfg, logo_url: e.target.value })}
+            placeholder="/api/media/..."
+          />
+        </label>
+        <label className="block text-sm">
+          <span className="text-muted">متن اعلان بالای هدر</span>
+          <input
+            className="mt-1 w-full rounded-xl border border-theme bg-[var(--input-bg)] px-3 py-2"
+            value={cfg.announcement}
+            onChange={(e) => setCfg({ ...cfg, announcement: e.target.value })}
+            placeholder="مثلاً ارسال رایگان بالای ۲ میلیون"
+          />
+        </label>
+        <label className="block text-sm">
+          <span className="text-muted">لینک اعلان (اختیاری)</span>
+          <input
+            className="mt-1 w-full rounded-xl border border-theme bg-[var(--input-bg)] px-3 py-2 font-mono text-sm"
+            dir="ltr"
+            value={cfg.announcement_href}
+            onChange={(e) => setCfg({ ...cfg, announcement_href: e.target.value })}
+          />
+        </label>
+        <div className="flex flex-wrap items-center gap-3">
+          <Button type="submit" disabled={cfgSaving}>
+            {cfgSaving ? "ذخیره…" : "ذخیره تنظیمات هدر"}
+          </Button>
+          {cfgMsg ? <span className="text-sm text-muted">{cfgMsg}</span> : null}
+        </div>
+      </form>
+
+      <form onSubmit={save} className="mt-8 grid max-w-xl gap-3 rounded-2xl border border-theme p-5">
+        <h2 className="text-sm font-medium">{editId ? "ویرایش لینک" : "افزودن لینک منو"}</h2>
         <input
           placeholder="عنوان (مثلاً مجله)"
           className="rounded-xl border border-theme bg-[var(--input-bg)] px-3 py-2"

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 
 import { PuckEditorClient } from "@/components/admin/builder/PuckEditorClient";
 import { fetchBrowse, fetchHomeBanners, fetchProducts } from "@/lib/api";
+import { fetchBlogPosts } from "@/lib/blog";
 import { setAdminToken } from "@/lib/cart-session";
 import {
   adminToken,
@@ -33,13 +34,14 @@ export default function AdminBuilderPage() {
 
     (async () => {
       try {
-        const [page, pageList, browse, hero, promo, products] = await Promise.all([
+        const [page, pageList, browse, hero, promo, products, blogList] = await Promise.all([
           fetchBuilderPage(token, "home"),
           fetchBuilderPages(token).catch(() => [] as PageBuilderListItem[]),
           fetchBrowse("").catch(() => null),
           fetchHomeBanners("hero").catch(() => []),
           fetchHomeBanners("promo").catch(() => []),
           fetchProducts(undefined, undefined, { limit: 24 }).catch(() => ({ items: [] })),
+          fetchBlogPosts({ page_size: 12 }).catch(() => ({ items: [] })),
         ]);
         const items = products.items || [];
         setBundle({
@@ -60,6 +62,7 @@ export default function AdminBuilderPage() {
           categories: browse?.children ?? [],
           productsLatest: items,
           productsAmazing: items.slice(0, 10),
+          blogPosts: blogList.items ?? [],
           editing: true,
         });
       } catch (e) {

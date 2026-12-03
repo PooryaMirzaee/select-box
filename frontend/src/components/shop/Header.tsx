@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { Menu, ShoppingBag, User } from "@/components/icons";
 import { useCallback, useEffect, useState } from "react";
@@ -18,6 +19,12 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import type { CategoryNavNode } from "@/lib/category-nav";
 import type { HeaderNavLink } from "@/lib/header-nav";
 import type { ShopContactInfo } from "@/lib/contact-info";
+import {
+  DEFAULT_HEADER_CONFIG,
+  type HeaderConfig,
+  resolveHeaderConfig,
+} from "@/lib/layout-config";
+import { mediaUrl } from "@/lib/media";
 import { fetchMe, type AuthUser } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 
@@ -25,6 +32,7 @@ type Props = {
   categoryNav?: CategoryNavNode[];
   headerNav?: HeaderNavLink[];
   contact?: Partial<ShopContactInfo> | null;
+  headerConfig?: Partial<HeaderConfig> | null;
 };
 
 function NavLinkItem({
@@ -57,7 +65,46 @@ function NavLinkItem({
   );
 }
 
-export function Header({ categoryNav = [], headerNav = [], contact }: Props) {
+function BrandMark({
+  logoUrl,
+  className,
+  size,
+}: {
+  logoUrl?: string;
+  className?: string;
+  size: "sm" | "md";
+}) {
+  const src = mediaUrl(logoUrl);
+  if (src) {
+    const h = size === "sm" ? 28 : 36;
+    return (
+      <Link
+        href="/"
+        className={cn("inline-flex shrink-0 items-center", className)}
+        aria-label="خانه"
+      >
+        <Image
+          src={src}
+          alt="لوگو"
+          width={size === "sm" ? 120 : 150}
+          height={h}
+          className="h-7 w-auto object-contain sm:h-9"
+          priority
+          unoptimized={src.startsWith("http")}
+        />
+      </Link>
+    );
+  }
+  return <SelectBoxLogo size={size} className={className} priority />;
+}
+
+export function Header({
+  categoryNav = [],
+  headerNav = [],
+  contact,
+  headerConfig,
+}: Props) {
+  const cfg = resolveHeaderConfig(headerConfig ?? DEFAULT_HEADER_CONFIG);
   const { itemCount, openCart } = useCart();
   const [menuOpen, setMenuOpen] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
@@ -103,10 +150,12 @@ export function Header({ categoryNav = [], headerNav = [], contact }: Props) {
             <Menu className="h-5 w-5" />
           </button>
 
-          <SelectBoxLogo size="sm" className="sm:hidden" priority />
-          <SelectBoxLogo size="md" className="hidden shrink-0 sm:inline-flex" priority />
+          <BrandMark logoUrl={cfg.logo_url} size="sm" className="sm:hidden" />
+          <BrandMark logoUrl={cfg.logo_url} size="md" className="hidden shrink-0 sm:inline-flex" />
 
-          <SearchBar className="hidden min-w-0 flex-1 md:block" />
+          {cfg.show_search ? <SearchBar className="hidden min-w-0 flex-1 md:block" /> : (
+            <div className="hidden min-w-0 flex-1 md:block" />
+          )}
 
           <div className="ms-auto flex items-center gap-0.5 sm:gap-1">
             <nav className="hidden items-center gap-1 text-sm lg:flex">
@@ -119,7 +168,7 @@ export function Header({ categoryNav = [], headerNav = [], contact }: Props) {
                 />
               ))}
             </nav>
-            <ThemeToggle />
+            {cfg.show_theme_toggle ? <ThemeToggle /> : null}
             {me ? (
               <Link
                 href="/account"
@@ -164,11 +213,13 @@ export function Header({ categoryNav = [], headerNav = [], contact }: Props) {
           </div>
         </div>
 
-        <div className="shop-container pb-2.5 md:hidden">
-          <SearchBar />
-        </div>
+        {cfg.show_search ? (
+          <div className="shop-container pb-2.5 md:hidden">
+            <SearchBar />
+          </div>
+        ) : null}
 
-        <CategoryIconStrip categories={categoryNav} />
+        {cfg.show_category_strip ? <CategoryIconStrip categories={categoryNav} /> : null}
 
         {menuOpen ? (
           <div className="max-h-[min(70vh,520px)] overflow-y-auto border-t border-theme px-4 py-3 md:hidden">

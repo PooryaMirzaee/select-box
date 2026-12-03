@@ -81,6 +81,21 @@ export const DEFAULT_HOME_PUCK_DATA = {
         showFallback: true,
       },
     },
+    {
+      type: "BlogArticles",
+      props: {
+        id: "BlogArticles-1",
+        sourceMode: "live",
+        title: "آخرین مقالات",
+        subtitle: "از وبلاگ فروشگاه",
+        href: "/blog",
+        hrefLabel: "همه مقالات",
+        postCount: 3,
+        featuredOnly: false,
+        columns: "3",
+        manualPosts: [],
+      },
+    },
   ],
 } as PuckPageData;
 

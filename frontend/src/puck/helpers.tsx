@@ -9,6 +9,7 @@ export function meta(puck: { metadata?: unknown }): PuckMetadata {
     categories: [],
     productsLatest: [],
     productsAmazing: [],
+    blogPosts: [],
   };
 }
 

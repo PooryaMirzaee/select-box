@@ -398,6 +398,13 @@ export function fetchSitemapPaths() {
   });
 }
 
+export type {
+  FooterColumnConfig,
+  FooterConfig,
+  FooterLinkConfig,
+  HeaderConfig,
+} from "@/lib/layout-config";
+
 export type ShopSettings = {
   shop_name: string;
   shop_description: string;
@@ -424,6 +431,8 @@ export type ShopSettings = {
   national_id?: string;
   enamad_html?: string;
   return_days?: number;
+  footer_config?: import("@/lib/layout-config").FooterConfig;
+  header_config?: import("@/lib/layout-config").HeaderConfig;
 };
 
 export type SmsTemplateParam = {
@@ -453,6 +462,9 @@ export type ShopSettingsAdmin = ShopSettings & {
   avalai_enabled: boolean;
   avalai_api_key: string;
   avalai_api_key_set: boolean;
+  avalai_username: string;
+  avalai_password: string;
+  avalai_password_set: boolean;
   avalai_image_model: string;
   avalai_require_login: boolean;
   avalai_max_per_user_hour: number;

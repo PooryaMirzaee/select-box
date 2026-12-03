@@ -466,6 +466,35 @@ export default function AdminSettingsPage() {
             />
           </label>
 
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="block text-sm">
+              <span className="text-muted">نام کاربری AvalAI</span>
+              <input
+                type="text"
+                autoComplete="off"
+                className="mt-1 w-full rounded-xl border border-theme bg-[var(--input-bg)] px-3 py-2"
+                value={form.avalai_username || ""}
+                onChange={(e) => setForm({ ...form, avalai_username: e.target.value })}
+                placeholder="یوزر پنل AvalAI"
+              />
+            </label>
+            <label className="block text-sm">
+              <span className="text-muted">رمز عبور AvalAI</span>
+              <input
+                type="password"
+                autoComplete="new-password"
+                placeholder={
+                  form.avalai_password_set
+                    ? "•••••••• (برای تغییر، رمز جدید وارد کنید)"
+                    : "رمز عبور پنل AvalAI"
+                }
+                className="mt-1 w-full rounded-xl border border-theme bg-[var(--input-bg)] px-3 py-2"
+                value={form.avalai_password || ""}
+                onChange={(e) => setForm({ ...form, avalai_password: e.target.value })}
+              />
+            </label>
+          </div>
+
           <label className="block text-sm">
             <span className="text-muted">مدل تولید تصویر</span>
             <select

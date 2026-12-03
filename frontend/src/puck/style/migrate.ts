@@ -51,6 +51,7 @@ const FULL_WIDTH_TYPES = new Set([
   "ProductRail",
   "PromoBanners",
   "ProductGrid",
+  "BlogArticles",
 ]);
 
 function migrateItem(item: { type: string; props: Record<string, unknown> }) {

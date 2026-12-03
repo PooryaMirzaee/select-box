@@ -67,6 +67,52 @@ def default_sms_templates() -> list[dict[str, object]]:
 def mask_api_key(key: str) -> str:
     return API_KEY_MASK if (key or "").strip() else ""
 
+
+def default_footer_config() -> dict[str, object]:
+    return {
+        "columns": [
+            {
+                "title": "فروشگاه",
+                "links": [
+                    {"label": "دسته‌بندی‌ها", "href": "/browse"},
+                    {"label": "همه محصولات", "href": "/catalog"},
+                    {"label": "حساب کاربری", "href": "/account"},
+                    {"label": "پیگیری سفارش", "href": "/orders"},
+                ],
+            },
+            {
+                "title": "خدمات",
+                "links": [
+                    {"label": "سفارش عمده و پروژه‌ای", "href": "/business"},
+                    {"label": "درباره ما", "href": "/about"},
+                    {"label": "تماس", "href": "/contact"},
+                    {"label": "قوانین", "href": "/terms"},
+                    {"label": "حریم خصوصی", "href": "/privacy"},
+                    {"label": "بازگشت کالا", "href": "/returns"},
+                ],
+            },
+        ],
+        "show_brand": True,
+        "show_contact": True,
+        "show_enamad": True,
+        "copyright": "",
+        "extra_html": "",
+    }
+
+
+def default_header_config() -> dict[str, object]:
+    return {
+        "show_search": True,
+        "show_category_strip": True,
+        "show_theme_toggle": True,
+        "announcement": "",
+        "announcement_href": "",
+        "logo_url": "",
+        "carousel_enabled": False,
+        "carousel_placement": "above",
+    }
+
+
 DEFAULTS: dict[str, object] = {
     "shop_name": "فروشگاه دشتستان",
     "shop_description": "فروشگاه آنلاین لوازم خانگی، سبک زندگی و وسایل روزمره",
@@ -107,6 +153,8 @@ DEFAULTS: dict[str, object] = {
     # AvalAI — https://docs.avalai.ir/fa/
     "avalai_enabled": False,
     "avalai_api_key": "",
+    "avalai_username": "",
+    "avalai_password": "",
     "avalai_image_model": "gemini-2.5-flash-image",
     "avalai_require_login": True,
     "avalai_max_per_user_hour": 3,
@@ -119,6 +167,8 @@ DEFAULTS: dict[str, object] = {
         "پس‌زمینه: سفید یا خاکستری روشن یکدست.\n"
         "محصول در مرکز با نورپردازی حرفه‌ای — بدون متن اضافی یا واترمارک."
     ),
+    "footer_config": default_footer_config(),
+    "header_config": default_header_config(),
 }
 
 
@@ -157,6 +207,13 @@ def get_admin_settings(db: Session) -> dict[str, object]:
     avalai_key = str(merged.get("avalai_api_key") or "").strip()
     merged["avalai_api_key_set"] = bool(avalai_key)
     merged["avalai_api_key"] = mask_api_key(avalai_key)
+    avalai_password = str(merged.get("avalai_password") or "").strip()
+    merged["avalai_password_set"] = bool(avalai_password)
+    merged["avalai_password"] = mask_api_key(avalai_password)
+    if not isinstance(merged.get("footer_config"), dict):
+        merged["footer_config"] = default_footer_config()
+    if not isinstance(merged.get("header_config"), dict):
+        merged["header_config"] = default_header_config()
     return merged
 
 
@@ -187,7 +244,7 @@ def set_settings(db: Session, data: dict[str, object]) -> dict[str, object]:
     for key, value in data.items():
         if key not in DEFAULTS:
             continue
-        if key in ("sms_ir_api_key", "avalai_api_key"):
+        if key in ("sms_ir_api_key", "avalai_api_key", "avalai_password"):
             raw = str(value or "").strip()
             if not raw or raw == API_KEY_MASK:
                 continue
@@ -209,6 +266,8 @@ def shipping_flat_toman(db: Session) -> int:
 
 def public_shop_settings(db: Session) -> dict:
     all_s = get_all_settings(db)
+    footer = all_s.get("footer_config")
+    header = all_s.get("header_config")
     return {
         "shop_name": all_s["shop_name"],
         "shop_description": all_s["shop_description"],
@@ -235,4 +294,6 @@ def public_shop_settings(db: Session) -> dict:
         "national_id": str(all_s.get("national_id") or ""),
         "enamad_html": str(all_s.get("enamad_html") or ""),
         "return_days": int(all_s.get("return_days") or 7),
+        "footer_config": footer if isinstance(footer, dict) else default_footer_config(),
+        "header_config": header if isinstance(header, dict) else default_header_config(),
     }

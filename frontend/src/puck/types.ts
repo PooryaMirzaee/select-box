@@ -2,6 +2,7 @@ import type { Data, Slot } from "@puckeditor/core";
 
 import type { HomeBanner } from "@/lib/home-banners";
 import type { ProductSummary } from "@/lib/api";
+import type { BlogPostSummary } from "@/lib/blog";
 import type { CategoryCardItem } from "@/components/shop/CategoryCard";
 import type { ChromeProps } from "./style/types";
 
@@ -90,6 +91,23 @@ export type PuckComponents = {
   PromoBanners: C & {
     sourceMode: SourceMode;
     showFallback: boolean;
+  };
+  BlogArticles: C & {
+    sourceMode: SourceMode;
+    title: string;
+    subtitle: string;
+    href: string;
+    hrefLabel: string;
+    postCount: number;
+    featuredOnly: boolean;
+    columns: "2" | "3" | "4";
+    manualPosts: {
+      title: string;
+      excerpt: string;
+      imageUrl: string;
+      href: string;
+      category: string;
+    }[];
   };
   PromoCard: C & {
     eyebrow: string;
@@ -361,6 +379,7 @@ export type PuckMetadata = {
   categories: CategoryCardItem[];
   productsLatest: ProductSummary[];
   productsAmazing: ProductSummary[];
+  blogPosts?: BlogPostSummary[];
   editing?: boolean;
 };
 

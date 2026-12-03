@@ -10,6 +10,7 @@ import {
   fetchProducts,
   fetchShopSettings,
 } from "@/lib/api";
+import { fetchBlogPosts } from "@/lib/blog";
 import { BRAND_NAME } from "@/lib/brand";
 import { DEFAULT_HOMEPAGE_CONFIG } from "@/lib/homepage";
 import { buildPageMetadata, getSiteUrl } from "@/lib/seo";
@@ -49,12 +50,13 @@ export default async function CustomPuckPage({ params }: Props) {
   const { slug } = await params;
   if (!slug || slug === "home") notFound();
 
-  const [browse, homepage, heroBanners, promoBanners, pageBuilder] = await Promise.all([
+  const [browse, homepage, heroBanners, promoBanners, pageBuilder, blogList] = await Promise.all([
     fetchBrowse("").catch(() => null),
     fetchHomepageConfig().catch(() => DEFAULT_HOMEPAGE_CONFIG),
     fetchHomeBanners("hero").catch(() => []),
     fetchHomeBanners("promo").catch(() => []),
     fetchPageBuilder(slug).catch(() => null),
+    fetchBlogPosts({ page_size: 12 }).catch(() => ({ items: [] })),
   ]);
 
   if (!pageBuilder || pageBuilder.published === false) {
@@ -102,6 +104,7 @@ export default async function CustomPuckPage({ params }: Props) {
         categories: browse?.children ?? [],
         productsLatest,
         productsAmazing: productsLatest.slice(0, 10),
+        blogPosts: blogList.items ?? [],
       }}
     />
   );

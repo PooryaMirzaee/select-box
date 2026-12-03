@@ -6,6 +6,7 @@ import type { Config } from "@puckeditor/core";
 import { DropZone } from "@puckeditor/core";
 
 import { AmazingDeals } from "@/components/shop/AmazingDeals";
+import { BlogArticles } from "@/components/shop/BlogArticles";
 import { HomeBannerCarousel } from "@/components/shop/HomeBannerCarousel";
 import { HomeCategoryCircles } from "@/components/shop/HomeCategoryCircles";
 import { HomePromoBanner } from "@/components/shop/HomePromoBanner";
@@ -13,6 +14,7 @@ import { ProductCard } from "@/components/shop/ProductCard";
 import { ProductRail } from "@/components/shop/ProductRail";
 import { TrustStrip } from "@/components/shop/TrustStrip";
 import type { HomeBanner } from "@/lib/home-banners";
+import type { BlogPostSummary } from "@/lib/blog";
 import type { ProductSummary } from "@/lib/api";
 
 import { extraBlocks } from "./blocks/extra";
@@ -156,6 +158,7 @@ const puckCategories: Config<PuckComponents, PuckRootProps>["categories"] = {
         "ProductGrid",
         "PromoBanners",
         "PromoCard",
+        "BlogArticles",
         "CountdownDeal",
         "SearchCta",
         "PricingCards",
@@ -807,6 +810,137 @@ export const puckConfig = {
           <EmptyHint>بنر تبلیغاتی ندارید.</EmptyHint>
         ) : (
           <></>
+        );
+      },
+    },
+    BlogArticles: {
+      label: "باکس مقالات",
+      fields: withChromeFields({
+        sourceMode: SOURCE_MODE_FIELD,
+        title: { type: "text", label: "عنوان" },
+        subtitle: { type: "text", label: "زیرعنوان" },
+        href: { type: "text", label: "لینک مشاهده همه" },
+        hrefLabel: { type: "text", label: "متن لینک" },
+        postCount: { type: "number", label: "تعداد", min: 1, max: 12 },
+        featuredOnly: {
+          type: "radio",
+          label: "فقط مقالات ویژه",
+          options: [
+            { label: "بله", value: true },
+            { label: "خیر", value: false },
+          ],
+        },
+        columns: {
+          type: "radio",
+          label: "ستون‌ها",
+          options: [
+            { label: "۲", value: "2" },
+            { label: "۳", value: "3" },
+            { label: "۴", value: "4" },
+          ],
+        },
+        manualPosts: {
+          type: "array",
+          label: "مقالات دستی",
+          getItemSummary: (item: { title?: string }) => item.title || "مقاله",
+          arrayFields: {
+            title: { type: "text", label: "عنوان" },
+            excerpt: { type: "textarea", label: "خلاصه" },
+            imageUrl: { type: "text", label: "تصویر" },
+            href: { type: "text", label: "لینک" },
+            category: { type: "text", label: "دسته" },
+          },
+          defaultItemProps: {
+            title: "عنوان مقاله",
+            excerpt: "",
+            imageUrl: "",
+            href: "/blog",
+            category: "",
+          },
+        },
+      }),
+      defaultProps: {
+        ...chromeDefaults({ widthMode: "full" }),
+        sourceMode: "live",
+        title: "آخرین مقالات",
+        subtitle: "از وبلاگ فروشگاه",
+        href: "/blog",
+        hrefLabel: "همه مقالات",
+        postCount: 3,
+        featuredOnly: false,
+        columns: "3",
+        manualPosts: [],
+      },
+      renderFields: ({ fields }) => (
+        <StyleFieldTabs
+          fields={fields}
+          content={[
+            "sourceMode",
+            "title",
+            "subtitle",
+            "href",
+            "hrefLabel",
+            "postCount",
+            "featuredOnly",
+            "columns",
+            "manualPosts",
+          ]}
+        />
+      ),
+      render: ({
+        sourceMode,
+        title,
+        subtitle,
+        href,
+        hrefLabel,
+        postCount,
+        featuredOnly,
+        columns,
+        manualPosts,
+        puck,
+        id,
+        ...chrome
+      }) => {
+        const count = Math.max(1, Number(postCount) || 3);
+        let posts: BlogPostSummary[] = [];
+        if (sourceMode === "manual" && manualPosts?.length) {
+          posts = manualPosts.slice(0, count).map((p, i) => ({
+            id: -(i + 1),
+            slug: p.href?.replace(/^\/blog\/?/, "") || `manual-${i}`,
+            title: p.title || "مقاله",
+            excerpt: p.excerpt || null,
+            cover_image_url: p.imageUrl || null,
+            category: p.category
+              ? { id: -(i + 1), slug: `cat-${i}`, name_fa: p.category }
+              : null,
+          }));
+        } else {
+          const live = meta(puck).blogPosts || [];
+          posts = asBool(featuredOnly, false)
+            ? live.filter((p) => p.is_featured).slice(0, count)
+            : live.slice(0, count);
+          if (!posts.length && live.length) {
+            posts = live.slice(0, count);
+          }
+        }
+        if (!posts.length) {
+          return meta(puck).editing ? (
+            <EmptyHint>مقاله‌ای برای نمایش نیست — از وبلاگ منتشر کنید یا حالت دستی را پر کنید.</EmptyHint>
+          ) : (
+            <></>
+          );
+        }
+        return (
+          <BlockShell id={id} chrome={chrome}>
+            <BlogArticles
+              title={title}
+              subtitle={subtitle}
+              posts={posts}
+              href={href || "/blog"}
+              hrefLabel={hrefLabel || "همه مقالات"}
+              columns={columns || "3"}
+            />
+          </BlockShell>
         );
       },
     },
